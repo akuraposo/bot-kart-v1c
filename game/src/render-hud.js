@@ -101,43 +101,49 @@ function drawItemPanel(ctx, G) {
     text(ctx, '— empty —', 1030, 298, 26, '#a8dadc');
     text(ctx, 'hit a ? box', 1030, 326, 21, '#ffffff', 'left', 800);
   }
-  // Speed + drift/boost gauge.
-  panel(ctx, 1014, 350, 252, 128);
+  // Speed + segmented T1/T2/T3 drift meter (boost shown as its own tag).
+  panel(ctx, 1014, 350, 252, 170);
   const kmh = Math.round(Math.abs(p.speed) * 0.36);
-  text(ctx, kmh + ' km/h', 1030, 412, 40, '#ffffff');
-  text(ctx, '🔔×' + p.bells, 1252, 382, 26, '#ffd60a', 'right');
+  text(ctx, kmh + ' km/h', 1030, 406, 42, '#ffffff');
+  text(ctx, '🔔×' + p.bells, 1252, 380, 26, '#ffd60a', 'right');
   const tier = driftTier(p.driftCharge);
-  text(ctx, p.boost > 0 ? 'BOOST!' : p.drifting ? 'DRIFT TIER ' + tier : 'DRIFT [SHIFT]', 1030, 440, 22,
-    p.boost > 0 ? '#ff9f1c' : TIER_COLORS[tier]);
-  ctx.fillStyle = 'rgba(255,255,255,0.22)'; rr(ctx, 1030, 450, 220, 16, 8); ctx.fill();
-  const frac = p.boost > 0 ? Math.min(1, p.boost / 2.2) : Math.min(1, p.driftCharge / 2.4);
-  ctx.fillStyle = p.boost > 0 ? '#ff9f1c' : TIER_COLORS[Math.max(1, tier)];
-  if (frac > 0.02) { rr(ctx, 1030, 450, 220 * frac, 16, 8); ctx.fill(); }
-  if (p.shield > 0) text(ctx, '🛡 IGLOO ' + p.shield.toFixed(0) + 's', 1252, 440, 21, '#80ffdb', 'right');
-  if (p.magnet > 0) text(ctx, '🔔 MAGNET ' + p.magnet.toFixed(0) + 's', 1252, 440, 21, '#ffd60a', 'right');
+  text(ctx, p.drifting ? 'DRIFT T' + tier : p.boost > 0 ? 'DRIFT' : 'DRIFT [SHIFT]', 1030, 438, 23,
+    tier > 0 ? TIER_COLORS[tier] : '#a8dadc');
+  if (p.boost > 0) text(ctx, 'BOOST!', 1252, 438, 23, '#ff9f1c', 'right');
+  const thr = [0.45, 1.1, 2.0], segW = 68, gap = 8;
+  for (let i = 0; i < 3; i++) {
+    const x = 1030 + i * (segW + gap), lo = i === 0 ? 0 : thr[i - 1];
+    const fill = Math.max(0, Math.min(1, (p.driftCharge - lo) / (thr[i] - lo)));
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; rr(ctx, x, 450, segW, 30, 8); ctx.fill();
+    if (fill > 0.02) { ctx.fillStyle = TIER_COLORS[i + 1]; rr(ctx, x, 450, Math.max(16, segW * fill), 30, 8); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; rr(ctx, x, 450, segW, 30, 8); ctx.stroke();
+    text(ctx, 'T' + (i + 1), x + segW / 2, 473, 21, fill > 0.45 ? '#0b2a4a' : '#ffffff', 'center');
+  }
+  if (p.shield > 0) text(ctx, '🛡 IGLOO SHIELD ' + p.shield.toFixed(0) + 's', 1030, 510, 20, '#80ffdb');
+  else if (p.magnet > 0) text(ctx, '🔔 MAGNET BELLS ' + p.magnet.toFixed(0) + 's', 1030, 510, 20, '#ffd60a');
 }
 function drawBottomBar(ctx, G) {
   const p = G.racers[0];
-  panel(ctx, 14, 612, 1252, 94);
+  panel(ctx, 14, 604, 1252, 104);
   const goals = [
     ['Finish 1st', p.place === 1], ['Drift boost', G.stats.driftBoosts >= 1],
     ['Use 2 items', G.stats.itemsUsed >= 2], ['Shortcut', G.stats.shortcut],
     ['6 bells', p.bells >= 6],
   ];
-  text(ctx, '🎯 RACE GOALS', 30, 646, 23, '#ffd60a');
-  let x = 30;
+  text(ctx, '🎯 RACE GOALS', 32, 640, 27, '#ffd60a');
+  text(ctx, '3 tracks · 8 racers · 6 items · 3 modes', 1248, 640, 25, '#ffffff', 'right');
+  let x = 32;
   for (const [label, done] of goals) {
     const s = (done ? '☑ ' : '☐ ') + label;
-    ctx.font = '800 22px system-ui';
-    const w = ctx.measureText(s).width + 26;
-    ctx.fillStyle = done ? 'rgba(42,157,79,0.9)' : 'rgba(255,255,255,0.14)';
-    rr(ctx, x, 656, w, 36, 10); ctx.fill();
-    text(ctx, s, x + 13, 682, 22, '#ffffff', 'left', 800);
-    x += w + 12;
+    ctx.font = '900 28px system-ui';
+    const w = ctx.measureText(s).width + 34;
+    ctx.fillStyle = done ? 'rgba(42,157,79,0.95)' : 'rgba(255,255,255,0.16)';
+    rr(ctx, x, 652, w, 46, 12); ctx.fill();
+    ctx.strokeStyle = done ? '#80ffdb' : 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.5;
+    rr(ctx, x, 652, w, 46, 12); ctx.stroke();
+    text(ctx, s, x + 17, 686, 28, '#ffffff', 'left', 900);
+    x += w + 14;
   }
-  text(ctx, '↑ gas · ↓ brake · ←→ steer · SHIFT drift · SPACE item · P pause · M mute',
-    1250, 646, 21, '#a8dadc', 'right', 800);
-  text(ctx, '3 tracks · 8 racers · 6 items', 1250, 682, 22, '#ffffff', 'right');
 }
 function drawCountdown(ctx, G) {
   const n = Math.ceil(G.countdown);
@@ -194,7 +200,7 @@ function drawCupStandings(ctx, G, x, y) {
 }
 function drawFinish(ctx, G) {
   const sorted = updatePlaces(G.racers), p = G.racers[0];
-  ctx.fillStyle = 'rgba(7,28,50,0.66)'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillStyle = 'rgba(7,28,50,0.80)'; ctx.fillRect(0, 0, 1280, 720);
   text(ctx, p.place === 1 ? '🏆 YOU WIN!' : '🏁 FINISH — ' + ordinal(p.place), 640, 104, 64, '#ffd60a', 'center');
   text(ctx, G.track.def.name + ' · time ' + fmtTime(p.finishTime || G.raceTime) + ' · best lap ' + fmtTime(p.bestLap) + ' · 🔔 ' + p.bells + ' bells',
     640, 148, 27, '#ffffff', 'center', 800);
@@ -205,8 +211,10 @@ function drawFinish(ctx, G) {
     const x = xs[k], h = heights[k], y = 470 - h;
     ctx.fillStyle = r.color; rr(ctx, x, y, 170, h, 12); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; rr(ctx, x, y, 170, h, 12); ctx.stroke();
-    text(ctx, medals[k], x + 85, y - 52, 52, '#ffffff', 'center');
-    text(ctx, r.name, x + 85, y - 14, 30, '#ffffff', 'center');
+    // The actual sled-kart parked on its podium block, medal + name above it.
+    drawKart(ctx, G, { ...r, x: x + 85, y: y - 30, ang: -0.14, boost: 0, shield: 0, magnet: 0, spin: 0, hitFlash: 0 }, true);
+    text(ctx, medals[k], x + 85, y - 112, 46, '#ffffff', 'center');
+    text(ctx, r.name, x + 85, y - 76, 30, '#ffffff', 'center');
     text(ctx, ordinal(k + 1), x + 85, y + 46, 36, '#ffffff', 'center');
     text(ctx, '+' + CUP_POINTS[k] + ' pts', x + 85, y + 82, 24, '#ffffff', 'center', 800);
   });
@@ -219,10 +227,12 @@ function drawFinish(ctx, G) {
     text(ctx, (i + 1) + '. ' + r.name, 994, y, 24, r.player ? '#ffd60a' : '#ffffff');
     text(ctx, '+' + (CUP_POINTS[i] || 0), 1228, y, 23, '#a8dadc', 'right');
   });
-  drawCupStandings(ctx, G, 14, 330);
+  drawCupStandings(ctx, G, 14, 236);
   const next = G.mode === 'cup' && G.cupRace < 2
-    ? 'ENTER — next cup race ' + (G.cupRace + 2) + '/3: ' + TRACKS[G.cupRace + 1].name
+    ? 'ENTER — next cup race ' + (G.cupRace + 2) + '/3: ' + TRACKS[G.cupRace + 1].name.toUpperCase()
     : G.mode === 'cup' ? 'ENTER — final cup standings' : 'ENTER — back to menu';
-  panel(ctx, 368, 520, 556, 58, 0.95);
-  text(ctx, next, 646, 558, 24, '#80ffdb', 'center');
+  panel(ctx, 170, 532, 940, 162, 0.96);
+  text(ctx, next, 640, 580, 32, '#80ffdb', 'center');
+  text(ctx, '3 TRACKS: Pinewood Descent · Glacier Hairpins · Aurora Summit', 640, 626, 25, '#ffffff', 'center', 800);
+  text(ctx, '3 MODES: Alpine Cup · Single Race · Time Trial', 640, 666, 25, '#ffd60a', 'center', 800);
 }

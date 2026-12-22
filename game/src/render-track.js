@@ -119,12 +119,11 @@ function drawStartLine(ctx, G) {
     ctx.fillStyle = (row + k) % 2 ? '#111827' : '#ffffff';
     ctx.fillRect(-cell + row * cell, y, cell, Math.min(cell, half - y));
   }
-  // Gantry banner over the line.
+  // Gantry posts only — no banner slab over the grid (it hid the back rows).
   ctx.fillStyle = '#7c4a21'; ctx.fillRect(-8, -half - 58, 16, 58); ctx.fillRect(-8, half, 16, 58);
-  ctx.fillStyle = '#0b2a4a'; rr(ctx, -30, -half - 112, 60, half * 2 + 112, 10); ctx.fill();
-  ctx.save(); ctx.rotate(Math.PI / 2); ctx.fillStyle = '#ffd60a';
-  ctx.font = '900 30px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText('★ SUMMIT SLED KARTS ★', 0, 11); ctx.restore();
+  ctx.fillStyle = '#ffd60a';
+  ctx.beginPath(); ctx.arc(0, -half - 66, 13, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, half + 66, 13, 0, 6.29); ctx.fill();
   ctx.restore();
 }
 function drawPadsAndPickups(ctx, G, vx, vy, vw, vh) {
@@ -168,7 +167,7 @@ function drawPine(ctx, t, def) {
   }
   ctx.restore();
 }
-function drawKart(ctx, G, r) {
+function drawKart(ctx, G, r, hideLabel) {
   ctx.save(); ctx.translate(r.x, r.y);
   ctx.fillStyle = 'rgba(20,45,75,0.28)'; ctx.beginPath(); ctx.ellipse(4, 16, 40, 15, 0, 0, 6.29); ctx.fill();
   ctx.rotate(r.ang);
@@ -225,12 +224,23 @@ function drawKart(ctx, G, r) {
       ctx.fillText('★', r.x + Math.cos(a) * 34, r.y - 34 + Math.sin(a) * 10);
     }
   }
-  // Name plate (readable at contact-sheet size).
+  // Name plate (readable at contact-sheet size). On the countdown grid the
+  // plates stagger sideways by lane and up by row so all 8 read one by one.
+  if (hideLabel || G.state === 'finish' || G.state === 'menu') return;
   const label = r.player ? '▼ YOU' : r.name;
   ctx.font = '900 20px system-ui';
   const w = ctx.measureText(label).width + 18;
-  ctx.fillStyle = r.player ? '#e63946' : 'rgba(8,32,54,0.85)';
-  rr(ctx, r.x - w / 2, r.y - 78, w, 27, 8); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; rr(ctx, r.x - w / 2, r.y - 78, w, 27, 8); ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(label, r.x, r.y - 58);
+  let lx = r.x, ly = r.y - 78;
+  if (G.state === 'countdown') {
+    // Hand-tuned per-racer offsets (YOU,YUKI,BJORN,FREYA,OTTO,INGA,LARS,MIRA)
+    // so the packed grid plates never sit on top of each other.
+    const off = [[-58, 28], [-62, -30], [42, 18], [173, -6], [-6, 34], [72, -32], [-8, -36], [0, -26]][r.id] || [0, 0];
+    lx += off[0]; ly += off[1];
+    ctx.strokeStyle = 'rgba(8,32,54,0.65)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(r.x, r.y - 34); ctx.lineTo(lx, ly + 27); ctx.stroke();
+  }
+  ctx.fillStyle = r.player ? '#e63946' : 'rgba(8,32,54,0.88)';
+  rr(ctx, lx - w / 2, ly, w, 27, 8); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; rr(ctx, lx - w / 2, ly, w, 27, 8); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(label, lx, ly + 20);
 }

@@ -26,9 +26,9 @@ function setupShot(G, name) {
     return;
   }
   if (name === 'finish') {
-    G.cupTotals = { YOU: 8, YUKI: 10, BJORN: 6, FREYA: 5, OTTO: 4, INGA: 3, LARS: 2, MIRA: 1 };
-    G.cupRace = 0;
-    startRace(0, 'cup');
+    G.cupTotals = { YOU: 18, YUKI: 18, BJORN: 11, FREYA: 11, OTTO: 7, INGA: 7, LARS: 3, MIRA: 3 };
+    G.cupRace = 1;
+    startRace(1, 'cup');
     G.state = 'race'; G.countdown = 0; G.raceTime = 148.6;
     const order = [0, 1, 3, 2, 5, 4, 7, 6]; // player wins race 1
     order.forEach((ri, k) => {
@@ -51,7 +51,7 @@ function setupShot(G, name) {
     const p = G.racers[0];
     p.x = mid.x - 60; p.y = mid.y + 40;
     p.ang = Math.atan2(G.track.scPts[2].y - p.y, G.track.scPts[2].x - p.x);
-    p.vx = Math.cos(p.ang) * 470; p.vy = Math.sin(p.ang) * 470; p.speed = 470;
+    p.vx = Math.cos(p.ang) * 512; p.vy = Math.sin(p.ang) * 512; p.speed = 512;
     p.prog = TRACK_N + G.track.ai + 34; p.lap = 2; p.lapStart = 38; p.bestLap = 47.8;
     p.lastIdx = Math.floor(G.track.ai + 34) % TRACK_N;
     p.boost = 1.6; p.drifting = true; p.driftDir = 1; p.driftCharge = 2.55; p.bells = 7;
@@ -67,7 +67,7 @@ function setupShot(G, name) {
       r.ang = dir;
     };
     put(G.racers[1], 230, -52); put(G.racers[2], 128, 86); put(G.racers[3], -168, 64);
-    put(G.racers[4], -262, -58); put(G.racers[5], -310, 130);
+    put(G.racers[4], -262, -58); put(G.racers[5], -238, 178);
     G.racers[6].x = p.x - 980; G.racers[6].y = p.y + 420;
     G.racers[7].x = p.x - 1120; G.racers[7].y = p.y + 540;
     G.racers[2].spin = 1.1; G.racers[2].ang += 1.9; // homing snowball just landed
@@ -90,7 +90,7 @@ function setupShot(G, name) {
   const base = Math.floor(p.prog / TRACK_N) * TRACK_N + Math.floor(0.10 * TRACK_N);
   placeAt(G, G.racers[1], base + 34, -46, 430);
   placeAt(G, G.racers[3], base + 20, 48, 425);
-  placeAt(G, p, base, -8, 470);
+  placeAt(G, p, base, -8, 438);
   placeAt(G, G.racers[2], base - 20, 46, 420);
   placeAt(G, G.racers[4], base - 42, -48, 415);
   placeAt(G, G.racers[5], base - 66, 30, 410);
@@ -98,6 +98,7 @@ function setupShot(G, name) {
   placeAt(G, G.racers[7], base - 120, 44, 400);
   for (const r of G.racers) { r.lap = 2; r.bestLap = 47.5 + r.id * 0.8; r.finished = false; }
   p.item = 'cocoa'; p.boost = 1.8; p.bells = 6; p.shield = 0;
+  p.drifting = true; p.driftDir = 1; p.driftCharge = 1.42; // T1+T2 lit, T3 charging
   G.racers[1].item = 'shield'; G.racers[2].item = 'snowball';
   G.raceTime = 95.8; G.stats = { driftBoosts: 1, itemsUsed: 1, shortcut: false };
   G.banner = 'LAP 2/3 — COCOA BOOST READY!'; G.bannerT = 2;
