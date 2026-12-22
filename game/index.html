@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summit Sled Karts: Alpine Cup</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b2a4a; height: 100%; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #eef6fb; }
+  #autotest { position: absolute; left: -9999px; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="cv" width="1280" height="720"></canvas>
+<div id="autotest"></div>
+<script src="src/tracks.js"></script>
+<script src="src/racers.js"></script>
+<script src="src/items.js"></script>
+<script src="src/physics-drift.js"></script>
+<script src="src/ai-drivers.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/input.js"></script>
+<script src="src/render-track.js"></script>
+<script src="src/render-hud.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
